@@ -1,3 +1,11 @@
+"""
+
+11.28.2026
+
+Program to sort and format graduate recipients for a commencement program. 
+
+"""
+
 #Honor Type Symbol Constants
 
 NO_HONORS = ' '
@@ -92,8 +100,8 @@ def displayMenu():
        choice (int): the option the user chose
    """
     
-    print('\nMAIN MENU')
-    print('-' * 25)
+    print('\n\x1b[4mWhat Would You Like to Do?\x1b[24m')
+    print('')
     print('1. Make a New Recipient List')
     print('2. End Program\n')
     
@@ -122,8 +130,8 @@ def displayInstructions():
    """
    
     print('')
-    print('HOW TO ENTER RECIPIENTS')
-    print('-' * 25)
+    print('\x1b[4mHow to Make a List\x1b[24m')
+    print('')
     print("1. Enter one recipient's information per line.")
     print('2. Enter the information in the following order:')
     print('(1) First Name\n(2) Middle Name\n(3) Last Name\n(4) Degree\n(5) Honors Received')
@@ -134,7 +142,7 @@ def displayInstructions():
     print('')
     print(f"Example: {'John':<5}{'J':<5}{'Doe':<5}{'AAS':<5}{'High Honors':<5}")
     print('')
-    print("Enter Recipient Records Below: ")
+    print("\x1b[4mEnter Recipient Records Below\x1b[24m ")
     print('')
     
     
@@ -177,6 +185,9 @@ def getRecipientRecords():
         
         #validate the records field length and store the returned result
         record = validateListLen(record)
+        
+        if record == None:
+            continue
 
         #convert list into dictionary
         recipientDict = dict(
@@ -210,38 +221,46 @@ def validateListLen(recipient):
        recipirnt(list): a list that contains the informatioon for an indivisual recipient
    """
 
-    if len(recipient) != RECORD_FIELDS_COUNT:
-        print('\n---------- X Correction Needed ----------')
-        #validate list length
-        while len(recipient) != RECORD_FIELDS_COUNT:
+    #validate list length
+    while len(recipient) != RECORD_FIELDS_COUNT:
+      originalRecipient = recipient.copy()
+       
+      #test for excess fields
             
-            #test for excess fields
-            
-            invalidEntry = (" ".join([str(item) for item in recipient]))
-        
-            if len(recipient) > RECORD_FIELDS_COUNT:
-                #display error message
-                print('')
-                print (f"'{invalidEntry}' has too much information.")
-                print('')
-                print ('Please reenter the record to have only one of each:')
-                print(f"{'- First Name':>5}")
-                print(f"{'- Middle Name (leave blank if none given)':>5}")
-                print(f"{'- Last Name':>5}")
-                print(f"{'- Degree Recieved':>5}")
-                print(f"{'- Honors Recieved':>5}")
-                print('Make sure each piece is separated by a tab.')
-                print('')
-           
-                #prompt user for corrected record
-                recipient = input('Enter the corrected record below:\n ')
+      invalidEntry = (" ".join([str(item) for item in recipient]))
+              #get choice from user on how to proceed
+      makeCorrection = getInvalidEntryChoice(recipient)
+      if makeCorrection == '1':
 
-                #resplit for the recount
-                recipient = recipient.split('\t')
+          if len(recipient) > RECORD_FIELDS_COUNT:
+                    
+              #display error message
+               print('')
+               print (f"'{invalidEntry}' has too much information.")
+               print('')
+               print ('Please reenter the record to have only one of each:')
+               print(f"{'- First Name':>5}")
+               print(f"{'- Middle Name (leave blank if none given)':>5}")
+               print(f"{'- Last Name':>5}")
+               print(f"{'- Degree Recieved':>5}")
+               print(f"{'- Honors Recieved':>5}")
+               print('Make sure each piece is separated by a tab.')
+               print('')
+          
+               #prompt user for corrected record
+               recipient = input('Enter the corrected record below:\n ')
+
+               #resplit for the recount
+               recipient = recipient.split('\t')
+               if len(recipient) == RECORD_FIELDS_COUNT:
+                   print('')
+                   print(strike(originalRecipient))
+                   print(recipient)
+                   displayCorrectionAcceptedBanner()
             
-            #test for not enough fields
+               #test for not enough fields
     
-            elif len(recipient) < RECORD_FIELDS_COUNT:
+          elif len(recipient) < RECORD_FIELDS_COUNT:
             
                 #display error message
                 print (f"'{invalidEntry}' is incomplete.")
@@ -259,10 +278,79 @@ def validateListLen(recipient):
            
                 #resplit for the recount
                 recipient = recipient.split('\t')
-        print('\n---------- ✓ Correction Accepted ----------\n')   
+                
+                if len(recipient) == RECORD_FIELDS_COUNT:
+                    print('')
+                    print(strike(originalRecipient))
+                    print(" ".join([str(item) for item in recipient]))
+                    displayCorrectionAcceptedBanner()
+            
+      else:
+          return None
+        
     #once the list has the correct amount of fields, return the list
     return recipient
     
+def getInvalidEntryChoice(entry):
+    
+    """
+    Get choice from user on how to handle invalid entry
+
+    Parameters:
+        entry (list or dict): individual recipient's info
+
+    Returns:
+        choice (int): user's choice on how to handle invalid entry
+    """
+    
+    displayCorrectionNeededBanner()
+    print('')
+    print(f"An error was found with "  + " ".join([str(item) for item in entry]))
+    print('')
+    print('Would you like to:')
+    print('')
+    print('1. Correct the Entry')
+    print('2. Remove the Entry and Continue to the Next Recipient')
+    print('')
+    
+    choice = input('Select an Option (1 or 2): ')
+    
+    # validate input
+    
+    while choice != '1' and choice != '2':
+        print("\nThat isn't a menu option.")
+        choice = input('Choose either 1 or 2: ')
+    
+    return choice
+    
+def displayCorrectionNeededBanner():
+    
+    """
+    Display a banner that says 'Correction Needed'
+    
+    Parameters:
+        none
+
+    Returns:
+        none
+    """
+    print('')
+    print('\x1b[31m---------- X Correction Needed X ----------\x1b[0m') 
+    print('')
+    
+def displayCorrectionAcceptedBanner():
+    
+    """
+    Display a banner that says 'Correction Accepted'
+    
+    Parameters:
+        none
+
+    Returns:
+        none
+    """
+
+    print('\n\x1b[32m---------- ✓ Correction Accepted ✓ ----------\x1b[0m\n')  
 
 def validateRecordDict(recordDict):
     
@@ -389,7 +477,7 @@ def checkBlankFields(recordDict):
         while recordDict['honorType'] == '' or recordDict['honorType'] == ' ':
             #let the user correct the input
             recordDict['honorType'] = input("Honors Earned: ")  
-        print('\n---------- ✓ Correction Accepted ----------\n')
+        displayCorrectionAcceptedBanner()
  
     #exit input validation loops
 
@@ -431,7 +519,7 @@ def checkNameCapitalization(recordDict):
         while recordDict['last'][0].isupper() == False:
             #let the user correct the input
             recordDict['last'] = input(f'\nLast Name\nCurrently: {recordDict['last']}\nCorrected: ')
-        print('\n---------- ✓ Correction Accepted ----------\n')
+        displayCorrectionAcceptedBanner()
         
         #exit loops
         
@@ -468,7 +556,7 @@ def validateDegreeTypes(recordDict):
             print('')
             recordDict['degreeType'] = input('Enter Degree: ')
         if recordDict['degreeType'] in DEGREE_TYPE['Bachelor'] and recordDict['degreeType'] in DEGREE_TYPE['Associate'] and recordDict['degreeType'] in DEGREE_TYPE['Certificate']: 
-            print('\n---------- ✓ Correction Accepted ----------\n')       
+            displayCorrectionAcceptedBanner()       
     return recordDict
 
 
@@ -495,7 +583,7 @@ def validateHonorTypes(recordDict):
               print('- ' + item)
           print('')
           recordDict['honorType'] = input('Update Honor Type: ')
-      print('\n---------- ✓ Correction Accepted ----------\n')
+      displayCorrectionAcceptedBanner()
       
     return recordDict
 
