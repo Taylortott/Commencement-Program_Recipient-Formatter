@@ -1,7 +1,5 @@
 """
 
-11.28.2026
-
 Program to sort and format graduate recipients for a commencement program. 
 
 """
@@ -44,7 +42,6 @@ def main():
    
     displayTitle()
     
-    #control the menu = 'direct traffic'
     #set the initial start variable condition value to 0 so it will always run when it first boots up
     choice = '0'
     
@@ -97,7 +94,7 @@ def displayMenu():
        none
 
    Returns:
-       choice (int): the option the user chose
+       choice (int): the option the user chooses
    """
     
     print('\n\x1b[4mWhat Would You Like to Do?\x1b[24m')
@@ -106,7 +103,7 @@ def displayMenu():
     print('2. End Program\n')
     
     #prompt user
-    choice = (input('Choose an Option (1 or 2): '))
+    choice = (input("Select an Option (1 or 2) and then press [ENTER]: "))
     
     # validate input
     
@@ -116,6 +113,7 @@ def displayMenu():
 
     #return value to main()
     return choice
+
 
 def displayInstructions():
     
@@ -138,9 +136,9 @@ def displayInstructions():
     print('3. Separate each field using a tab.')
     print("4. Leave the middle name field blank if one isn't given.")
     print('5. Press enter to commit a record to the list.')
-    print("6. When all recipients have been recorded, enter 'END' to begin reformatting.")
+    print("6. When all recipients have been recorded, type 'END' and then press [ENTER] to begin reformatting.")
     print('')
-    print(f"Example: {'John':<5}{'J':<5}{'Doe':<5}{'AAS':<5}{'High Honors':<5}")
+    print(f"Example: {'John':<10}{'J':<10}{'Doe':<10}{'AAS':<10}{'High Honors':<10}")
     print('')
     print("\x1b[4mEnter Recipient Records Below\x1b[24m ")
     print('')
@@ -192,9 +190,9 @@ def getRecipientRecords():
         #convert list into dictionary
         recipientDict = dict(
             #assign keys to list indexes
-            first= record[0], 
-            middle= record[1], 
-            last= record[2], 
+            first= record[0].title(), 
+            middle= record[1].title(), 
+            last= record[2].title(), 
             degreeType= record[3], 
             honorType= record[4] )
         
@@ -218,7 +216,7 @@ def validateListLen(recipient):
        recipient(list) - the initial recipient record input
 
    Returns:
-       recipirnt(list): a list that contains the informatioon for an indivisual recipient
+       recipirnt(list): a list that contains the informatioon for an individual recipient
    """
 
     #validate list length
@@ -242,8 +240,8 @@ def validateListLen(recipient):
                print(f"{'- First Name':>5}")
                print(f"{'- Middle Name (leave blank if none given)':>5}")
                print(f"{'- Last Name':>5}")
-               print(f"{'- Degree Recieved':>5}")
-               print(f"{'- Honors Recieved':>5}")
+               print(f"{'- Degree Received':>5}")
+               print(f"{'- Honors Received':>5}")
                print('Make sure each piece is separated by a tab.')
                print('')
           
@@ -255,7 +253,7 @@ def validateListLen(recipient):
                if len(recipient) == RECORD_FIELDS_COUNT:
                    print('')
                    print(strike(originalRecipient))
-                   print(recipient)
+                   print(" ".join([str(item) for item in recipient]))
                    displayCorrectionAcceptedBanner()
             
                #test for not enough fields
@@ -266,11 +264,11 @@ def validateListLen(recipient):
                 print (f"'{invalidEntry}' is incomplete.")
                 print('')
                 print ('Please reenter the record to have only one of each:')
-                print(f"{'- First Name':>5}")
-                print(f"{'- Middle Name (leave blank if none given)':<5}")
+                print(f"{'- First Name':>10}")
+                print(f"{'- Middle Name (leave blank if none given)':>10}")
                 print(f"{'- Last Name':>5}")
-                print(f"{'- Degree Recieved':>5}")
-                print(f"{'- Honors Recieved':>5}")
+                print(f"{'- Degree Received':>10}")
+                print(f"{'- Honors Received':>10}")
                 print('Make sure each piece is separated by a tab.')
                 print('')
                 #prompt user for corrected record
@@ -290,6 +288,7 @@ def validateListLen(recipient):
         
     #once the list has the correct amount of fields, return the list
     return recipient
+
     
 def getInvalidEntryChoice(entry):
     
@@ -305,7 +304,7 @@ def getInvalidEntryChoice(entry):
     
     displayCorrectionNeededBanner()
     print('')
-    print(f"An error was found with "  + " ".join([str(item) for item in entry]))
+    print("An error was found with "  + " ".join([str(item) for item in entry]))
     print('')
     print('Would you like to:')
     print('')
@@ -323,6 +322,7 @@ def getInvalidEntryChoice(entry):
     
     return choice
     
+
 def displayCorrectionNeededBanner():
     
     """
@@ -338,6 +338,7 @@ def displayCorrectionNeededBanner():
     print('\x1b[31m---------- X Correction Needed X ----------\x1b[0m') 
     print('')
     
+    
 def displayCorrectionAcceptedBanner():
     
     """
@@ -350,7 +351,8 @@ def displayCorrectionAcceptedBanner():
         none
     """
 
-    print('\n\x1b[32m---------- ✓ Correction Accepted ✓ ----------\x1b[0m\n')  
+    print('\n\x1b[32m---------- ✓ Correction Accepted ✓ ----------\x1b[0m\n')
+    
 
 def validateRecordDict(recordDict):
     
@@ -371,9 +373,6 @@ def validateRecordDict(recordDict):
     
     #check for blank fields
     checkBlankFields(recordDict)
-    
-    #check for name capitalization
-    checkNameCapitalization(recordDict)
 
     #validate degree types
     validateDegreeTypes(recordDict)
@@ -442,87 +441,46 @@ def checkBlankFields(recordDict):
     """
     
     #check each field (except for middle name)for blanks
-    if (recordDict['first'] == '' or recordDict['first'] == ' ') or (recordDict['last'] == '' or recordDict['last'] == ' ') or (recordDict['degreeType'] == '' or recordDict['degreeType'] == ' ') or (recordDict['honorType'] == '' or recordDict['honorType'] == ' '):
+    if (recordDict['first'].isspace() == True or recordDict['first'] == '') or (recordDict['last'].isspace() == True or recordDict['last'] == '') or (recordDict['degreeType'].isspace() == True or recordDict['degreeType'] == '') or (recordDict['honorType'].isspace() == True or recordDict['honorType'] == ''):
         #print error message
-        print('\n---------- X Correction Needed ----------')
+        displayCorrectionNeededBanner()
         #enter loop
         #convert dict to str for print
         strRecord = convertRecordDictToStr(recordDict)
         print(f"\nThe record for '{strRecord}' is incomplete as one or more fields are empty.")
         #enter loops
         #first name field
-        while recordDict['first'] == '' or recordDict['first'] == ' ':
+        while recordDict['first'].isspace() == True or recordDict['first'] == '':
+                        
             print("\nPlease enter the following to complete this record:\n")
             #let the user correct the input
-            recordDict['first'] = input("First Name: ") 
+            recordDict['first'] = input("First Name: ").title()
         #last name field
-        while recordDict['last'] == '' or recordDict['last'] == ' ':
+        while recordDict['last'].isspace() == True or recordDict['last'] == '':
             print("\nPlease enter the following to complete this record:\n")
             #let the user correct the input
-            recordDict['last'] = input("Last Name: ")
+            recordDict['last'] = input("Last Name: ").title()
        #degree type field
-        while recordDict['degreeType'] == '' or recordDict['degreeType'] == ' ':
+        while recordDict['degreeType'].isspace() == True or recordDict['degreeType'] == '':
           #display options
           print("\nPlease enter one of the following degree types to complete this record:\n")
           #display a table
-          print(f"{'Degree Level':<10}Degree Type")
+          print(f"{'Degree Level':<20}Degree Type")
           print('---------------------------------')
-          print(f"{'Bachelor':<10}" + ', '.join(DEGREE_TYPE['Bachelor']))
-          print(f"{'Associate':<10}" + ', '.join(DEGREE_TYPE['Associate']))
-          print(f"{'Certificate':<10}" + ', '.join(DEGREE_TYPE['Certificate']))
+          print(f"{'Bachelor':<20}" + ', '.join(DEGREE_TYPE['Bachelor']))
+          print(f"{'Associate':<20}" + ', '.join(DEGREE_TYPE['Associate']))
+          print(f"{'Certificate':<20}" + ', '.join(DEGREE_TYPE['Certificate']))
           print('')
           #let the user correct the input
           recordDict['degreeType'] = input("Degree Type: ")
       #honor type field
-        while recordDict['honorType'] == '' or recordDict['honorType'] == ' ':
+        while recordDict['honorType'].isspace() == True or recordDict['honorType'] == '':
             #let the user correct the input
             recordDict['honorType'] = input("Honors Earned: ")  
         displayCorrectionAcceptedBanner()
  
     #exit input validation loops
 
-    #return dict that has passed inspection / been updated
-    return recordDict
-
-
-def checkNameCapitalization(recordDict):
-    
-    """
-    Checks the first, middle, and last recipient dict keys for capitalization
-
-    Parameters:
-        recordDict (dict) : an individual recipient info
-
-    Returns:
-        recordDict (dict): a corrected or original dict of an individual recipient info
-    """
-    
-    #validate name capitalization for
-    # first, middle, and last
-
-    #check first, middle, and last dict keys
-    if recordDict['first'][0].isupper() == False or (recordDict['middle'] != '' and recordDict['middle'][0].isupper() == False) or recordDict['last'][0].isupper() == False:
-        #display error message
-        print('\n---------- X Correction Needed ----------')
-        invalidRecord = convertRecordDictToStr(recordDict)
-        print(f"'{invalidRecord}' has incorrect capitalization.\n\nPlease correct the following:")
-        #enter loop
-        #correct first name
-        while recordDict['first'][0].isupper() == False:
-            #let the user correct the input
-            recordDict['first'] = input(f'\nFirst Name\nCurrently: {recordDict['first']}\nCorrected: ')
-            #correct middle name
-        while recordDict['middle'] != '' and recordDict['middle'][0].isupper() == False:
-            #let the user correct the input
-            recordDict['middle'] = input(f'\nMiddle Name\nCurrently: {recordDict['middle']}\nCorrected: ')
-            #correct last name
-        while recordDict['last'][0].isupper() == False:
-            #let the user correct the input
-            recordDict['last'] = input(f'\nLast Name\nCurrently: {recordDict['last']}\nCorrected: ')
-        displayCorrectionAcceptedBanner()
-        
-        #exit loops
-        
     #return dict that has passed inspection / been updated
     return recordDict
 
@@ -543,7 +501,7 @@ def validateDegreeTypes(recordDict):
     #if the degree type input is not in any of dict lists (which is why we use AND here), then we enter the loop
     if recordDict['degreeType'] not in DEGREE_TYPE['Bachelor'] and recordDict['degreeType'] not in DEGREE_TYPE['Associate'] and recordDict['degreeType'] not in DEGREE_TYPE['Certificate']: 
         while recordDict['degreeType'] not in DEGREE_TYPE['Bachelor'] and recordDict['degreeType'] not in DEGREE_TYPE['Associate'] and recordDict['degreeType'] not in DEGREE_TYPE['Certificate']: 
-            print('\n---------- X Correction Needed ----------')
+            displayCorrectionNeededBanner()
             invalidRecord = convertRecordDictToStr(recordDict)
             print(f"Please correct the following for '{invalidRecord}':\n")
             print(f"'{recordDict['degreeType']}' is not a degree currently offered at Eastern Arizona College.\n") 
@@ -555,7 +513,7 @@ def validateDegreeTypes(recordDict):
             print(f"{'Certificate:': <5}" + f"{' ':>5}" + ','.join(DEGREE_TYPE['Certificate']))
             print('')
             recordDict['degreeType'] = input('Enter Degree: ')
-        if recordDict['degreeType'] in DEGREE_TYPE['Bachelor'] and recordDict['degreeType'] in DEGREE_TYPE['Associate'] and recordDict['degreeType'] in DEGREE_TYPE['Certificate']: 
+        if recordDict['degreeType'] in DEGREE_TYPE['Bachelor'] or recordDict['degreeType'] in DEGREE_TYPE['Associate'] or recordDict['degreeType'] in DEGREE_TYPE['Certificate']: 
             displayCorrectionAcceptedBanner()       
     return recordDict
 
@@ -574,7 +532,7 @@ def validateHonorTypes(recordDict):
     
     #see if the recipeints honor type is not in the recognized master list of degree types
     if recordDict['honorType'] not in HONOR_TYPE:
-      print('\n---------- X Correction Needed ----------')
+      displayCorrectionNeededBanner()
       while recordDict['honorType'] not in HONOR_TYPE: 
           print(f"'{recordDict['honorType']}' is not a valid honor type.")
           print('')
@@ -721,38 +679,39 @@ def getFullDegreeHeading(degreeType):
     """
 
     #bachelor's ['BA', 'BS']
-    if degreeType == 'BA':
+    if degreeType.casefold() == 'ba':
         heading = 'Bachelor of Arts'
         return heading
-    elif degreeType == 'BS':
+    elif degreeType.casefold() == 'bs':
         heading = 'Bachelor of Science'
         return heading
 
     #associate's ['AA', 'AAS','ABus', 'AGS','AS'],
-    elif degreeType == 'AA':
+    elif degreeType.casefold() == 'aa':
         heading = 'Associate of Arts'
         return heading
-    elif degreeType == 'AAS':
+    elif degreeType.casefold() == 'aas':
         heading = 'Associate of Applied Science'
         return heading
-    elif degreeType == 'ABus' or degreeType == 'Abus':
+    elif degreeType.casefold() == 'abus':
         heading = 'Associate of Business'
         return heading
-    elif degreeType == 'AGS':
+    elif degreeType.casefold() == 'ags':
         heading = 'Associate of General Studies'
         return heading
-    elif degreeType == 'AS':
+    elif degreeType.casefold() == 'as':
         heading = 'Associate of Science'
         return heading
 
     #certificate
-    elif degreeType == 'Certificate':
+    elif degreeType.casefold() == 'certificate':
         heading = 'Certificates'
         return heading
 
     #unrecognized degree
     else:
         print('Degree Type Not Recognized')
+        
 
 def sortRecipientList(degreeRecipients):
     
@@ -771,9 +730,9 @@ def sortRecipientList(degreeRecipients):
         
     return sortedDegreeRecipients
 
+
 def getSortingKey(recipient):
     
-     
     """
     Get the individual dict keys used to sort the list results by
     
@@ -786,9 +745,10 @@ def getSortingKey(recipient):
     
     #get each individual dict key we are going to sort by and store them into a tuple
     #sort initially by last, by first for tie breakers, and then by middle for any stragglers
-    sortingKey = (recipient['last'], recipient['first'], recipient['last'])
+    sortingKey = (recipient['last'], recipient['first'], recipient['middle'])
     
     return sortingKey
+
 
 def getFullName(record):
     
@@ -803,7 +763,7 @@ def getFullName(record):
     """
     
     #concatenate first, middle, and last name into a full name
-    if record['middle'] == ' ':
+    if record['middle'].isspace() == True or record['middle'] == '' :
         fullName = record['first'] + ' ' + record['last']
     else:
         fullName = record['first'] + ' ' + record['middle'] + ' ' + record['last']
@@ -825,13 +785,13 @@ def getHonorSymbol(recipient):
     
     #find what honor symbol matches the given honor type
     
-    if recipient['honorType'] == 'No Honors':
+    if recipient['honorType'].lower() == 'no honors':
         honorType = NO_HONORS
-    elif recipient['honorType'] == 'Honors':
+    elif recipient['honorType'].lower() == 'honors':
         honorType = HONORS
-    elif recipient['honorType'] == 'High Honors':
+    elif recipient['honorType'].lower() == 'high honors':
         honorType = HIGH_HONORS
-    elif recipient['honorType'] == 'Highest Honors':
+    elif recipient['honorType'].lower() == 'highest honors':
         honorType = HIGHEST_HONORS
 
     #return appropriate honor symbol
